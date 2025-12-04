@@ -673,10 +673,10 @@ public:
 
     if (passenger && passenger->isValidPassword(password)) {
       _userId = passenger->identifier();
-      cout << "\n\nWelcome, " << passenger->name();
+      cout << "\n\nWelcome, " << passenger->name() << '!';
     } else if (admin && admin->isValidPassword(password)) {
       _userId = admin->identifier();
-      cout << "\n\nWelcome, " << admin->name();
+      cout << "\n\nWelcome, " << admin->name() << '!';
     } else {
       cout << "\n\nInvalid Credentials!";
     }
@@ -767,7 +767,7 @@ public:
       _trainsList.add(newTrain);
     }
 
-    _authService.setLoggedInUser(admin->identifier());
+    // _authService.setLoggedInUser(admin->identifier());
   }
 
   void bootstrap() {
@@ -952,6 +952,8 @@ public:
           case 'q': {
             isRunning = false;
 
+            cout << "Goodbye, " << passenger->name() << '!';
+
             break;
           }
 
@@ -990,7 +992,9 @@ public:
             double price = 0.0;
             size_t maxSize = 0, index = 0;
 
-            cout << "\nEnter the Train's Destination: ";
+            printTitle("Train Creation Form");
+
+            cout << "Enter the Train's Destination: ";
             cin >> destination;
 
             cout << "\nEnter the Train's Unique Digit Code: ";
@@ -1041,6 +1045,9 @@ public:
 
           case 'q': {
             isRunning = false;
+
+            cout << "Goodbye, " << admin->name() << '!';
+
             break;
           }
 
