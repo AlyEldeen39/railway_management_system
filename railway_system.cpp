@@ -23,13 +23,13 @@ class AuthService;
 // MARK: NODE
 //
 
-template<class T, bool canDelete>
+template<class T, bool canDelete = true>
 struct Node {
   T *data;
   Node *prev;
   Node *next;
 
-  explicit Node(T *value) {
+  Node(T *value) {
     data = value;
     next = prev = nullptr;
   }
@@ -43,7 +43,7 @@ struct Node {
 // MARK: LINKEDLIST
 //
 
-template<class T, bool canDelete>
+template<class T, bool canDelete = true>
 class LinkedList {
   Node<T, canDelete> *head;
   size_t _length;
@@ -77,21 +77,20 @@ public:
     _length++;
   }
 
+  // TODO: REVIEW EDIT
   Node<T, canDelete> *find(const string &identifier) {
     if (isEmpty()) {
       return nullptr;
     }
 
     Node<T, canDelete> *current = head;
-    Node<T, canDelete> *foundNode = nullptr;
 
-    while (current && !foundNode) {
-      if (current->data->identifier() == identifier) foundNode = current;
+    while (current) {
+      if (current->data->identifier() == identifier) {
+        return current;
+      };
+
       current = current->next;
-    }
-
-    if (foundNode) {
-      return foundNode;
     }
 
     return nullptr;
@@ -130,7 +129,7 @@ public:
 
       cout << string(40, '=') + "\n\n";
 
-      while (!!current) {
+      while (current) {
         current->data->print();
 
         if (current->next)
@@ -151,11 +150,52 @@ public:
 };
 
 //
+// MARK: HASHTABLE
+//
+
+template<class T, bool canDelete = true>
+class HashTable {
+  LinkedList<T, canDelete> *hashes;
+  const int MAX_SIZE = 100;
+
+public:
+  HashTable() {
+    hashes = new LinkedList<T, canDelete> *[MAX_SIZE]{};
+
+    for (size_t i = 0; i < MAX_SIZE; i++) {
+      hashes[i] = new LinkedList<T, canDelete>;
+    }
+  }
+
+  size_t hash(const size_t id) {
+    return id % MAX_SIZE;
+  }
+
+  void add(T *item) {
+    size_t index = hash(item->identifier());
+
+    hashes[index].add(item);
+  }
+
+  void deleteValue(T *item) {
+    size_t index = hash(item->identifier());
+
+    hashes[index].deleteValue(item);
+  }
+
+  Node<T, canDelete> *find(size_t id) {
+    size_t index = hash(id);
+
+    return hashes[index].find(id);
+  }
+};
+
+//
 // MARK: FREESEATSSTACK
 //
 
 class FreeSeatsStack {
-  Node<size_t, true> *_top;
+  Node<size_t> *_top;
   size_t _maxSize;
   size_t _size;
 
@@ -808,7 +848,8 @@ public:
           case '1': {
             string email, password;
 
-            cout << endl << endl;
+            cout << endl
+                << endl;
 
             printTitle("Log In Form");
 
@@ -828,7 +869,8 @@ public:
             bool firstTry = true;
             bool isEmailTaken = false;
 
-            cout << endl << endl;
+            cout << endl
+                << endl;
 
             printTitle("Sign Up Form");
 
@@ -1009,7 +1051,6 @@ public:
 
             cout << "\nEnter the Ticket's Price: ";
             cin >> price;
-
 
             admin->createTrain(destination, maxSize, price, departureTime, index);
             break;
