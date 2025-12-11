@@ -785,8 +785,8 @@ public:
     cout << endl;
 
     while (isRunning) {
-      Passenger *passenger;
-      Admin *admin;
+      Passenger *passenger = nullptr;
+      Admin *admin = nullptr;
 
       if (!userId().empty()) {
         _authService.findUser(&admin, &passenger, userId());
