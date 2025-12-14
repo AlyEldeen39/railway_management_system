@@ -23,7 +23,7 @@ class AuthService;
 // MARK: NODE
 //
 
-template<class T, bool canDelete = true>
+template<class T, bool canDelete>
 struct Node {
   T *data;
   Node *prev;
@@ -43,7 +43,7 @@ struct Node {
 // MARK: LINKEDLIST
 //
 
-template<class T, bool canDelete = true>
+template<class T, bool canDelete>
 class LinkedList {
   Node<T, canDelete> *head;
   size_t _length;
@@ -62,8 +62,8 @@ public:
     return (!head || _length == 0);
   }
 
-  void add(T *value) {
-    auto *newNode = new Node<T, canDelete>(value);
+  void add(T* value) {
+    Node<T, canDelete>* newNode = new Node<T, canDelete>(value);
 
     if (isEmpty()) {
       head = newNode;
@@ -77,45 +77,42 @@ public:
     _length++;
   }
 
-  // TODO: REVIEW EDIT
-  Node<T, canDelete> *find(const string &identifier) {
+  Node<T, canDelete>* find(const string& identifier) {
     if (isEmpty()) {
       return nullptr;
     }
 
-    Node<T, canDelete> *current = head;
+    Node<T, canDelete>* current = head;
 
     while (current) {
-      if (current->data->identifier() == identifier) {
-        return current;
-      };
-
+      if (current->data->identifier() == identifier) return current;
       current = current->next;
     }
 
     return nullptr;
   }
 
-  void deleteValue(Node<T, canDelete> *node) {
-    // [1], 2, 3, 4, 5
-    // [1]
+  void deleteValue(Node<T, canDelete>* node) {
     if (isEmpty()) {
       cout << "Empty List!";
+      // [1], 2, 3, 4, 5
+      // [1]
     } else if (head == node) {
       head = head->next;
+      if (head) head->prev = nullptr;
 
-      if (canDelete) delete node;
+      delete node;
       // 1, 2, 3, 4, [5]
-    } else if (node->next == nullptr) {
+    } else if (!node->next) {
       node->prev->next = nullptr;
 
-      if (canDelete) delete node;
+      delete node;
       // 1, 2, [3], 4, 5
     } else {
       node->prev->next = node->next;
       node->next->prev = node->prev;
 
-      if (canDelete) delete node;
+      delete node;
     }
 
     _length--;
@@ -195,7 +192,7 @@ public:
 //
 
 class FreeSeatsStack {
-  Node<size_t> *_top;
+  Node<size_t>* _top;
   size_t _maxSize;
   size_t _size;
 
@@ -276,8 +273,8 @@ public:
 //
 
 class WaitingListQueue {
-  Node<string> *_first;
-  Node<string> *_last;
+  Node<Passenger, false>* _first;
+  Node<Passenger, false>* _last;
   size_t _length;
 
 public:
@@ -291,12 +288,11 @@ public:
   }
 
   bool isEmpty() {
-    return _first == nullptr || _last == nullptr || length() == 0;
+    return !_first || !_last || _length == 0;
   }
 
-  void enqueue(string uid) {
-    string *userId = new string(uid);
-    Node<string> *newNode = new Node<string>(userId);
+  void enqueue(Passenger* passenger) {
+    Node<Passenger, false>* newNode = new Node<Passenger, false>(passenger);
 
     if (isEmpty()) {
       _first = _last = newNode;
@@ -308,20 +304,23 @@ public:
     _length++;
   }
 
-  string dequeue() {
+  Passenger* dequeue() {
     if (isEmpty()) {
       cout << "Empty Queue!";
-      return "";
+      return nullptr;
     }
-    Node<string> *temp = _first;
-    string userId = *_first->data;
+
+    Node<Passenger, false>* temp = _first;
+    Passenger* passenger = _first->data;
 
     _first = _first->next;
+    if (!_first) _last = nullptr;
 
     delete temp;
+
     _length--;
 
-    return userId;
+    return passenger;
   }
 
   ~WaitingListQueue() {
@@ -343,8 +342,8 @@ class Train {
   string _departureTime;
   string _destination;
 
-public:
-  Train(const string &destination, size_t maxSize, double price, const string &departureTime, const size_t index) {
+ public:
+  Train(const string& destination, const size_t maxSize, const double price, const string& departureTime, const size_t index) {
     if (destination.length() < 3) {
       cout << "Destination MUST Be at Least 3 Characters Long!";
     } else {
@@ -451,9 +450,7 @@ public:
     return _name;
   }
 
-  bool isValidPassword(const string &password) {
-    cout << _password;
-
+  bool isValidPassword(const string& password) {
     return password == _password;
   }
 
@@ -463,7 +460,7 @@ public:
 
   void print() {
     cout
-        << "Name: " << _name << (role() == ADMIN ? " (ADMIN)" : "")
+        << "Name: " << _name << (_role == ADMIN ? " (ADMIN)" : "")
         << "\nEmail: " << _identifier
         << "\nID: " << _id;
   }
@@ -548,8 +545,8 @@ public:
       cout << "You Already Have a Ticket for this Train!";
     } else if (!foundTrain) {
       cout << "Unknown Train ID!";
-    } else if (foundTrain->freeSeats() == 0) {
-      foundTrain->waitingListQueue()->enqueue(_id);
+    } else if (foundTrain->freeSeatsStack()->isEmpty()) {
+      foundTrain->waitingListQueue()->enqueue(this);
 
       cout << "Train is Full! You Were Added to the Waiting List!";
     } else {
@@ -584,7 +581,14 @@ public:
           Train *train = _trainsList->find(foundReservedTicket->data->trainId())->data;
           Node<Ticket> *foundTicket = _ticketsList->find(ticketId);
 
+          WaitingListQueue* waitingList = train->waitingListQueue();
+
           train->freeSeatsStack()->push(foundReservedTicket->data->seatNum());
+
+          if (!waitingList->isEmpty()) {
+            Passenger* nextPassenger = waitingList->dequeue();
+            nextPassenger->reserveTicket(trainId);
+          }
 
           _reservedTickets.deleteValue(foundReservedTicket);
           _ticketsList->deleteValue(foundTicket);
@@ -592,11 +596,13 @@ public:
           cout << "Ticket Cancelled Successfully!";
           break;
         }
+
         case 'N':
         case 'n': {
           cout << "Action Aborted!";
           break;
         }
+
         default: {
           cout << "Invalid Input!";
         }
@@ -611,8 +617,7 @@ public:
   void print() {
     User::print();
 
-    cout
-        << "\n\nReserved Tickets: " << _reservedTickets.length();
+    cout << "\n\nReserved Tickets: " << _reservedTickets.length();
   }
 };
 
@@ -834,6 +839,9 @@ public:
 
       renderLoggedInStatus(admin, passenger);
 
+      //
+      // MARK: NO USER UI
+      //
       if (userId().empty()) {
         cout
             << "1: Log In"
@@ -849,7 +857,7 @@ public:
             string email, password;
 
             cout << endl
-                << endl;
+                 << endl;
 
             printTitle("Log In Form");
 
@@ -870,7 +878,7 @@ public:
             bool isEmailTaken = false;
 
             cout << endl
-                << endl;
+                 << endl;
 
             printTitle("Sign Up Form");
 
@@ -893,8 +901,8 @@ public:
             do {
               if (!firstTry)
                 cout << "\nPasswords Do NOT Match! Try Again!"
-                    << endl
-                    << endl;
+                     << endl
+                     << endl;
 
               cout << "\nPassword:              ";
               cin >> password;
@@ -922,7 +930,7 @@ public:
         }
 
         //
-        // PASSENGER UI
+        // MARK: PASSENGER UI
         //
       } else if (passenger && !admin) {
         cout
@@ -1051,6 +1059,7 @@ public:
 
             cout << "\nEnter the Ticket's Price: ";
             cin >> price;
+
 
             admin->createTrain(destination, maxSize, price, departureTime, index);
             break;
