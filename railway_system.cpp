@@ -5,10 +5,13 @@
 using namespace std;
 
 template<class T, bool canDelete = true>
+class LinkedList;
+
+template<class T, bool canDelete = true>
 struct Node;
 
 template<class T, bool canDelete = true>
-class LinkedList;
+class HashTable;
 
 class Train;
 class Ticket;
@@ -62,8 +65,8 @@ public:
     return (!head || _length == 0);
   }
 
-  void add(T* value) {
-    Node<T, canDelete>* newNode = new Node<T, canDelete>(value);
+  void add(T *value) {
+    Node<T, canDelete> *newNode = new Node<T, canDelete>(value);
 
     if (isEmpty()) {
       head = newNode;
@@ -77,12 +80,12 @@ public:
     _length++;
   }
 
-  Node<T, canDelete>* find(const string& identifier) {
+  Node<T, canDelete> *find(const string &identifier) {
     if (isEmpty()) {
       return nullptr;
     }
 
-    Node<T, canDelete>* current = head;
+    Node<T, canDelete> *current = head;
 
     while (current) {
       if (current->data->identifier() == identifier) return current;
@@ -92,7 +95,7 @@ public:
     return nullptr;
   }
 
-  void deleteValue(Node<T, canDelete>* node) {
+  void deleteValue(Node<T, canDelete> *node) {
     if (isEmpty()) {
       cout << "Empty List!";
       // [1], 2, 3, 4, 5
@@ -150,40 +153,55 @@ public:
 // MARK: HASHTABLE
 //
 
-template<class T, bool canDelete = true>
+template<class T, bool canDelete>
 class HashTable {
-  LinkedList<T, canDelete> *hashes;
-  const int MAX_SIZE = 100;
+  LinkedList<T, canDelete> **hashes;
+  const size_t HASH_SIZE = 100;
 
 public:
   HashTable() {
-    hashes = new LinkedList<T, canDelete> *[MAX_SIZE]{};
+    hashes = new LinkedList<T, canDelete> *[HASH_SIZE]{};
 
-    for (size_t i = 0; i < MAX_SIZE; i++) {
+    for (size_t i = 0; i < HASH_SIZE; i++) {
       hashes[i] = new LinkedList<T, canDelete>;
     }
   }
 
-  size_t hash(const size_t id) {
-    return id % MAX_SIZE;
+  size_t hash(const string &identifier) {
+    size_t sum = 0;
+
+    for (char c: identifier) {
+      sum += c;
+    }
+
+    return sum % HASH_SIZE;
   }
 
   void add(T *item) {
     size_t index = hash(item->identifier());
 
-    hashes[index].add(item);
+    hashes[index]->add(item);
   }
 
   void deleteValue(T *item) {
     size_t index = hash(item->identifier());
 
-    hashes[index].deleteValue(item);
+    hashes[index]->deleteValue(item);
   }
 
-  Node<T, canDelete> *find(size_t id) {
-    size_t index = hash(id);
+  Node<T, canDelete> *find(const string &identifier) {
+    size_t index = hash(identifier);
 
-    return hashes[index].find(id);
+    return hashes[index]->find(identifier);
+  }
+
+  void print() {
+    for (size_t i = 0; i < HASH_SIZE; i++) {
+      if (hashes[i]->isEmpty()) continue;
+
+      hashes[i]->print();
+      cout << '\n';
+    }
   }
 };
 
@@ -192,7 +210,7 @@ public:
 //
 
 class FreeSeatsStack {
-  Node<size_t>* _top;
+  Node<size_t> *_top;
   size_t _maxSize;
   size_t _size;
 
@@ -273,8 +291,8 @@ public:
 //
 
 class WaitingListQueue {
-  Node<Passenger, false>* _first;
-  Node<Passenger, false>* _last;
+  Node<Passenger, false> *_first;
+  Node<Passenger, false> *_last;
   size_t _length;
 
 public:
@@ -291,8 +309,8 @@ public:
     return !_first || !_last || _length == 0;
   }
 
-  void enqueue(Passenger* passenger) {
-    Node<Passenger, false>* newNode = new Node<Passenger, false>(passenger);
+  void enqueue(Passenger *passenger) {
+    Node<Passenger, false> *newNode = new Node<Passenger, false>(passenger);
 
     if (isEmpty()) {
       _first = _last = newNode;
@@ -304,14 +322,14 @@ public:
     _length++;
   }
 
-  Passenger* dequeue() {
+  Passenger *dequeue() {
     if (isEmpty()) {
       cout << "Empty Queue!";
       return nullptr;
     }
 
-    Node<Passenger, false>* temp = _first;
-    Passenger* passenger = _first->data;
+    Node<Passenger, false> *temp = _first;
+    Passenger *passenger = _first->data;
 
     _first = _first->next;
     if (!_first) _last = nullptr;
@@ -342,8 +360,9 @@ class Train {
   string _departureTime;
   string _destination;
 
- public:
-  Train(const string& destination, const size_t maxSize, const double price, const string& departureTime, const size_t index) {
+public:
+  Train(const string &destination, const size_t maxSize, const double price, const string &departureTime,
+        const size_t index) {
     if (destination.length() < 3) {
       cout << "Destination MUST Be at Least 3 Characters Long!";
     } else {
@@ -450,7 +469,7 @@ public:
     return _name;
   }
 
-  bool isValidPassword(const string& password) {
+  bool isValidPassword(const string &password) {
     return password == _password;
   }
 
@@ -572,6 +591,7 @@ public:
 
       cout << "\nAre You Sure You Want to Cancel Your Reservation on this Train?\nThis Action is Destructive! (Y/N) ";
       cin >> userInput;
+      cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
       cout << "\n";
 
@@ -581,12 +601,12 @@ public:
           Train *train = _trainsList->find(foundReservedTicket->data->trainId())->data;
           Node<Ticket> *foundTicket = _ticketsList->find(ticketId);
 
-          WaitingListQueue* waitingList = train->waitingListQueue();
+          WaitingListQueue *waitingList = train->waitingListQueue();
 
           train->freeSeatsStack()->push(foundReservedTicket->data->seatNum());
 
           if (!waitingList->isEmpty()) {
-            Passenger* nextPassenger = waitingList->dequeue();
+            Passenger *nextPassenger = waitingList->dequeue();
             nextPassenger->reserveTicket(trainId);
           }
 
@@ -626,17 +646,17 @@ public:
 //
 
 class Admin : public User {
-  LinkedList<Passenger> *_passengersList;
+  HashTable<Passenger> *_passengersHT;
   LinkedList<Admin> *_adminsList;
 
 public:
   Admin(const string &name, const string &identifier, const string &password,
-        LinkedList<Passenger> *passengersList,
+        HashTable<Passenger> *passengersHT,
         LinkedList<Admin> *adminsList,
         LinkedList<Train> *trainsList,
         LinkedList<Ticket> *ticketsList)
     : User(name, identifier, password, ADMIN, trainsList, ticketsList) {
-    _passengersList = passengersList;
+    _passengersHT = passengersHT;
     _adminsList = adminsList;
   }
 
@@ -658,7 +678,7 @@ public:
     _adminsList->print();
 
     cout << "\n\n\nPassengers:\n\n";
-    _passengersList->print();
+    _passengersHT->print();
   }
 };
 
@@ -667,7 +687,7 @@ public:
 //
 
 class AuthService {
-  LinkedList<Passenger> _passengersList;
+  HashTable<Passenger> _passengersHT;
   LinkedList<Admin> _adminsList;
   string _userId;
 
@@ -684,7 +704,7 @@ public:
     *passenger = nullptr;
     *admin = nullptr;
 
-    Node<Passenger> *passengerNode = _passengersList.find(identifier);
+    Node<Passenger> *passengerNode = _passengersHT.find(identifier);
 
     if (passengerNode) *passenger = passengerNode->data;
 
@@ -695,7 +715,7 @@ public:
   }
 
   bool isEmailTaken(const string &identifier) {
-    Node<Passenger> *passengerNode = _passengersList.find(identifier);
+    Node<Passenger> *passengerNode = _passengersHT.find(identifier);
     Passenger *passenger = nullptr;
 
     if (passengerNode) passenger = passengerNode->data;
@@ -731,7 +751,7 @@ public:
               LinkedList<Ticket> *ticketsList) {
     Passenger *newPassenger = new Passenger(name, identifier, password, trainsList, ticketsList);
 
-    _passengersList.add(newPassenger);
+    _passengersHT.add(newPassenger);
 
     cout << "\n\nAccount Created Successfully!";
   }
@@ -743,8 +763,8 @@ public:
     cout << "Logged Out Successfully!";
   }
 
-  LinkedList<Passenger> *passengersList() {
-    return &_passengersList;
+  HashTable<Passenger> *passengersHT() {
+    return &_passengersHT;
   }
 
   LinkedList<Admin> *adminsList() {
@@ -760,12 +780,12 @@ class App {
   AuthService _authService;
   LinkedList<Ticket> _ticketsList;
   LinkedList<Train> _trainsList;
-  LinkedList<Passenger> *_passengersList;
+  HashTable<Passenger> *_passengersHT;
   LinkedList<Admin> *_adminsList;
 
 public:
   App() {
-    _passengersList = _authService.passengersList();
+    _passengersHT = _authService.passengersHT();
     _adminsList = _authService.adminsList();
   }
 
@@ -800,12 +820,12 @@ public:
   }
 
   void initiateAppData() {
-    Admin *admin = new Admin("Sebastian", "admin@local.io", "test1234", _passengersList, _adminsList, &_trainsList,
+    Admin *admin = new Admin("Sebastian", "admin@local.io", "test1234", _passengersHT, _adminsList, &_trainsList,
                              &_ticketsList);
     _adminsList->add(admin);
 
     Passenger *passenger = new Passenger("Alex", "alex@test.io", "test1234", &_trainsList, &_ticketsList);
-    _passengersList->add(passenger);
+    _passengersHT->add(passenger);
 
     for (size_t i = 1; i <= 15; i++) {
       Train *newTrain = new Train("Ismailia", 20 * i, 125.25 * i, "21/10/2025 09:00AM", i);
@@ -830,8 +850,8 @@ public:
     cout << endl;
 
     while (isRunning) {
-      Passenger *passenger;
-      Admin *admin;
+      Passenger *passenger = nullptr;
+      Admin *admin = nullptr;
 
       if (!userId().empty()) {
         _authService.findUser(&admin, &passenger, userId());
@@ -857,7 +877,7 @@ public:
             string email, password;
 
             cout << endl
-                 << endl;
+                << endl;
 
             printTitle("Log In Form");
 
@@ -878,7 +898,7 @@ public:
             bool isEmailTaken = false;
 
             cout << endl
-                 << endl;
+                << endl;
 
             printTitle("Sign Up Form");
 
@@ -901,8 +921,8 @@ public:
             do {
               if (!firstTry)
                 cout << "\nPasswords Do NOT Match! Try Again!"
-                     << endl
-                     << endl;
+                    << endl
+                    << endl;
 
               cout << "\nPassword:              ";
               cin >> password;
@@ -1044,8 +1064,10 @@ public:
 
             printTitle("Train Creation Form");
 
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
             cout << "Enter the Train's Destination: ";
-            cin >> destination;
+            getline(cin, destination);
 
             cout << "\nEnter the Train's Unique Digit Code: ";
             cin >> index;
