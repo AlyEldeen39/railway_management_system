@@ -302,7 +302,7 @@ class Train {
   string _destination;
 
  public:
-  Train(const string& destination, size_t maxSize, double price, const string& departureTime, const size_t index) {
+  Train(const string& destination, const size_t maxSize, const double price, const string& departureTime, const size_t index) {
     if (destination.length() < 3) {
       cout << "Destination MUST Be at Least 3 Characters Long!";
     } else {
@@ -419,7 +419,7 @@ class User {
 
   void print() {
     cout
-        << "Name: " << _name << (role() == ADMIN ? " (ADMIN)" : "")
+        << "Name: " << _name << (_role == ADMIN ? " (ADMIN)" : "")
         << "\nEmail: " << _identifier
         << "\nID: " << _id;
   }
@@ -542,9 +542,9 @@ class Passenger : public User {
 
           WaitingListQueue* waitingList = train->waitingListQueue();
 
-          if (waitingList->isEmpty()) {
-            train->freeSeatsStack()->push(foundReservedTicket->data->seatNum());
-          } else {
+          train->freeSeatsStack()->push(foundReservedTicket->data->seatNum());
+
+          if (!waitingList->isEmpty()) {
             Passenger* nextPassenger = waitingList->dequeue();
             nextPassenger->reserveTicket(trainId);
           }
@@ -555,11 +555,13 @@ class Passenger : public User {
           cout << "Ticket Cancelled Successfully!";
           break;
         }
+
         case 'N':
         case 'n': {
           cout << "Action Aborted!";
           break;
         }
+
         default: {
           cout << "Invalid Input!";
         }
@@ -574,8 +576,7 @@ class Passenger : public User {
   void print() {
     User::print();
 
-    cout
-        << "\n\nReserved Tickets: " << _reservedTickets.length();
+    cout << "\n\nReserved Tickets: " << _reservedTickets.length();
   }
 };
 
