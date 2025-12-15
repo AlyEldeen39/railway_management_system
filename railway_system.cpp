@@ -4,14 +4,11 @@
 
 using namespace std;
 
-template<class T, bool canDelete = true>
-class LinkedList;
+template <class T, bool canDelete = true> class LinkedList;
 
-template<class T, bool canDelete = true>
-struct Node;
+template <class T, bool canDelete = true> struct Node;
 
-template<class T, bool canDelete = true>
-class HashTable;
+template <class T, bool canDelete = true> class HashTable;
 
 class Train;
 class Ticket;
@@ -26,8 +23,7 @@ class AuthService;
 // MARK: NODE
 //
 
-template<class T, bool canDelete>
-struct Node {
+template <class T, bool canDelete> struct Node {
   T *data;
   Node *prev;
   Node *next;
@@ -47,8 +43,7 @@ struct Node {
 // MARK: LINKEDLIST
 //
 
-template<class T, bool canDelete>
-class LinkedList {
+template <class T, bool canDelete> class LinkedList {
   Node<T, canDelete> *head;
   size_t _length;
 
@@ -152,14 +147,13 @@ public:
 // MARK: HASHTABLE
 //
 
-template<class T, bool canDelete>
-class HashTable {
+template <class T, bool canDelete> class HashTable {
   LinkedList<T, canDelete> **hashesArray;
   const size_t HT_SIZE = 100;
 
 public:
   HashTable() {
-    hashesArray = new LinkedList<T, canDelete> *[HT_SIZE]{};
+    hashesArray = new LinkedList<T, canDelete> *[HT_SIZE] {};
 
     for (size_t i = 0; i < HT_SIZE; i++) {
       hashesArray[i] = new LinkedList<T, canDelete>;
@@ -169,7 +163,7 @@ public:
   size_t hash(const string &identifier) {
     size_t sum = 0;
 
-    for (char c: identifier) {
+    for (char c : identifier) {
       sum += c;
     }
 
@@ -214,8 +208,6 @@ public:
 //
 // MARK: FREESEATSSTACK
 //
-
-int *n = new int(5);
 
 class FreeSeatsStack {
   Node<size_t> *_top;
@@ -388,12 +380,12 @@ public:
 
   void print() {
     cout << fixed << setprecision(2) << "Train " << _id
-        << "\nAvailable Seats: " << _freeSeatsStack->size() << " / "
-        << _freeSeatsStack->maxSize()
+         << "\nAvailable Seats: " << _freeSeatsStack->size() << " / "
+         << _freeSeatsStack->maxSize()
 
-        << "\n\nDestination: " + _destination
-        << "\nDeparture Time: " + _departureTime << "\nTicket Price: EGP "
-        << _price;
+         << "\n\nDestination: " + _destination
+         << "\nDeparture Time: " + _departureTime << "\nTicket Price: EGP "
+         << _price;
   }
 
   ~Train() { delete _freeSeatsStack; }
@@ -450,7 +442,7 @@ public:
 
   void print() {
     cout << "Name: " << _name << (_role == ADMIN ? " (ADMIN)" : "")
-        << "\nEmail: " << _identifier << "\nID: " << _id;
+         << "\nEmail: " << _identifier << "\nID: " << _id;
   }
 };
 
@@ -495,8 +487,8 @@ public:
 
   void print() {
     cout << "Name: " << _userName << "\n\nTrain: " << _train->identifier()
-        << "\nPrice: EGP " << _train->price() << "\nTicket ID: " << _id
-        << endl;
+         << "\nPrice: EGP " << _train->price() << "\nTicket ID: " << _id
+         << endl;
   }
 };
 
@@ -511,8 +503,7 @@ public:
   Passenger(const string &name, const string &identifier,
             const string &password, LinkedList<Train> *trainsList,
             LinkedList<Ticket> *ticketsList)
-    : User(name, identifier, password, PASSENGER, trainsList, ticketsList) {
-  }
+      : User(name, identifier, password, PASSENGER, trainsList, ticketsList) {}
 
   void reserveTicket(const string &trainId) {
     Node<Train> *foundTrainNode = _trainsList->find(trainId);
@@ -553,50 +544,50 @@ public:
       char userInput;
 
       cout << "\nAre You Sure You Want to Cancel Your Reservation on this "
-          "Train?\nThis Action is Destructive! (Y/N) ";
+              "Train?\nThis Action is Destructive! (Y/N) ";
       cin >> userInput;
       cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
       cout << "\n";
 
       switch (userInput) {
-        case 'Y':
-        case 'y': {
-          Train *train =
-              _trainsList->find(foundReservedTicket->data->trainId())->data;
-          Node<Ticket> *foundTicket = _ticketsList->find(ticketId);
+      case 'Y':
+      case 'y': {
+        Train *train =
+            _trainsList->find(foundReservedTicket->data->trainId())->data;
+        Node<Ticket> *foundTicket = _ticketsList->find(ticketId);
 
-          WaitingListQueue *waitingList = train->waitingListQueue();
+        WaitingListQueue *waitingList = train->waitingListQueue();
 
-          train->freeSeatsStack()->push(foundReservedTicket->data->seatNum());
+        train->freeSeatsStack()->push(foundReservedTicket->data->seatNum());
 
-          cout << "Checking Waiting List...\n";
+        cout << "Checking Waiting List...\n";
 
-          if (!waitingList->isEmpty()) {
-            Passenger *nextPassenger = waitingList->dequeue();
+        if (!waitingList->isEmpty()) {
+          Passenger *nextPassenger = waitingList->dequeue();
 
-            cout << "Passing the Seat to the Next Passenger...";
-            nextPassenger->reserveTicket(trainId);
-          } else {
-            cout << "Waiting List is Empty!";
-          }
-
-          _reservedTickets.deleteValue(foundReservedTicket);
-          _ticketsList->deleteValue(foundTicket);
-
-          cout << "\n\nYour Ticket was Cancelled Successfully!";
-          break;
+          cout << "Passing the Seat to the Next Passenger...";
+          nextPassenger->reserveTicket(trainId);
+        } else {
+          cout << "Waiting List is Empty!";
         }
 
-        case 'N':
-        case 'n': {
-          cout << "Action Aborted!";
-          break;
-        }
+        _reservedTickets.deleteValue(foundReservedTicket);
+        _ticketsList->deleteValue(foundTicket);
 
-        default: {
-          cout << "Invalid Input!";
-        }
+        cout << "\n\nYour Ticket was Cancelled Successfully!";
+        break;
+      }
+
+      case 'N':
+      case 'n': {
+        cout << "Action Aborted!";
+        break;
+      }
+
+      default: {
+        cout << "Invalid Input!";
+      }
       }
     }
   }
@@ -622,7 +613,7 @@ public:
   Admin(const string &name, const string &identifier, const string &password,
         HashTable<Passenger> *passengersHT, LinkedList<Admin> *adminsList,
         LinkedList<Train> *trainsList, LinkedList<Ticket> *ticketsList)
-    : User(name, identifier, password, ADMIN, trainsList, ticketsList) {
+      : User(name, identifier, password, ADMIN, trainsList, ticketsList) {
     _passengersHT = passengersHT;
     _adminsList = adminsList;
   }
@@ -773,7 +764,7 @@ public:
     }
 
     cout << "\n\n"
-        << "Choose One of the Following Options:\n";
+         << "Choose One of the Following Options:\n";
   }
 
   void validateUserChoice(char &userChoice) {
@@ -814,7 +805,7 @@ public:
   void bootstrap() {
     bool isRunning = true;
     const string SEPARATOR = "\n\n---------------------------------------------"
-        "-------------------------\n\n\n";
+                             "-------------------------\n\n\n";
     char userChoice;
 
     initiateAppData();
@@ -838,85 +829,85 @@ public:
       //
       if (userId().empty()) {
         cout << "1: Log In"
-            << "\n2: Sign Up"
-            << "\nq: Quit"
+             << "\n2: Sign Up"
+             << "\nq: Quit"
 
-            << "\n\nYour Choice: ";
+             << "\n\nYour Choice: ";
 
         validateUserChoice(userChoice);
 
         switch (userChoice) {
-          case '1': {
-            string email, password;
+        case '1': {
+          string email, password;
 
-            cout << endl << endl;
+          cout << endl << endl;
 
-            printTitle("Log In Form");
+          printTitle("Log In Form");
 
-            cout << "Email: ";
+          cout << "Email: ";
+          cin >> email;
+
+          cout << "Password: ";
+          cin >> password;
+
+          _authService.login(email, password);
+
+          break;
+        }
+
+        case '2': {
+          string name, email, password, confirmPassword;
+          bool firstTry = true;
+          bool isEmailTaken = false;
+
+          cout << endl << endl;
+
+          printTitle("Sign Up Form");
+
+          cout << "Name: ";
+
+          cin.ignore(numeric_limits<streamsize>::max(), '\n');
+          getline(cin, name);
+
+          do {
+            if (isEmailTaken) {
+              cout << "\nThat Email Address is Already Taken!" << endl;
+            }
+
+            cout << "\nEmail: ";
             cin >> email;
 
-            cout << "Password: ";
+            isEmailTaken = _authService.isEmailTaken(email);
+          } while (isEmailTaken);
+
+          do {
+            if (!firstTry)
+              cout << "\nPasswords Do NOT Match! Try Again!" << endl << endl;
+
+            cout << "\nPassword:              ";
             cin >> password;
 
-            _authService.login(email, password);
+            cout << "Confirm your Password: ";
+            cin >> confirmPassword;
 
-            break;
-          }
+            firstTry = false;
+          } while (password != confirmPassword);
 
-          case '2': {
-            string name, email, password, confirmPassword;
-            bool firstTry = true;
-            bool isEmailTaken = false;
+          _authService.signup(name, email, password, &_trainsList,
+                              &_ticketsList);
 
-            cout << endl << endl;
+          break;
+        }
 
-            printTitle("Sign Up Form");
+        case 'q': {
+          isRunning = false;
 
-            cout << "Name: ";
+          break;
+        }
 
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            getline(cin, name);
-
-            do {
-              if (isEmailTaken) {
-                cout << "\nThat Email Address is Already Taken!" << endl;
-              }
-
-              cout << "\nEmail: ";
-              cin >> email;
-
-              isEmailTaken = _authService.isEmailTaken(email);
-            } while (isEmailTaken);
-
-            do {
-              if (!firstTry)
-                cout << "\nPasswords Do NOT Match! Try Again!" << endl << endl;
-
-              cout << "\nPassword:              ";
-              cin >> password;
-
-              cout << "Confirm your Password: ";
-              cin >> confirmPassword;
-
-              firstTry = false;
-            } while (password != confirmPassword);
-
-            _authService.signup(name, email, password, &_trainsList,
-                                &_ticketsList);
-
-            break;
-          }
-
-          case 'q': {
-            isRunning = false;
-
-            break;
-          }
-
-          default: {
-            cout << "\nInvalid Option! Try Again!";
-          }
+        default: {
+          cout << "\nInvalid Option! Try Again!";
+        }
         }
 
         //
@@ -924,81 +915,81 @@ public:
         //
       } else if (passenger && !admin) {
         cout << "1: View All Trains"
-            << "\n2: Reserve a Ticket"
-            << "\n3: Cancel a Ticket"
-            << "\n4: View Your Tickets"
-            << "\n5: View Your Personal Information"
-            << "\n6: Log Out"
-            << "\nq: Quit"
+             << "\n2: Reserve a Ticket"
+             << "\n3: Cancel a Ticket"
+             << "\n4: View Your Tickets"
+             << "\n5: View Your Personal Information"
+             << "\n6: Log Out"
+             << "\nq: Quit"
 
-            << "\n\nYour Choice: ";
+             << "\n\nYour Choice: ";
 
         validateUserChoice(userChoice);
 
         cout << endl;
 
         switch (userChoice) {
-          case '1': {
-            passenger->displayAllTrains();
+        case '1': {
+          passenger->displayAllTrains();
 
-            break;
-          }
+          break;
+        }
 
-          case '2': {
-            string trainId;
+        case '2': {
+          string trainId;
 
-            cout << "Enter Train ID: ";
-            cin >> trainId;
+          cout << "Enter Train ID: ";
+          cin >> trainId;
 
-            passenger->reserveTicket(trainId);
+          passenger->reserveTicket(trainId);
 
-            break;
-          }
+          break;
+        }
 
-          case '3': {
-            string trainId;
+        case '3': {
+          string trainId;
 
-            cout << "Enter Train ID: ";
-            cin >> trainId;
+          cout << "Enter Train ID: ";
+          cin >> trainId;
 
-            passenger->cancelTicket(trainId);
+          passenger->cancelTicket(trainId);
 
-            break;
-          }
+          break;
+        }
 
-          case '4': {
-            passenger->displayTickets();
+        case '4': {
+          passenger->displayTickets();
 
-            break;
-          }
+          break;
+        }
 
-          case '5': {
-            cout << string(40, '=') + "\n\n";
+        case '5': {
+          cout << string(40, '=') + "\n\n";
 
-            passenger->print();
+          passenger->print();
 
-            cout << "\n\n" + string(40, '=');
+          cout << "\n\n" + string(40, '=');
 
-            break;
-          }
+          break;
+        }
 
-          case '6': {
-            _authService.logout(&admin, &passenger);
+        case '6': {
+          _authService.logout(&admin, &passenger);
 
-            break;
-          }
+          break;
+        }
 
-          case 'q': {
-            isRunning = false;
+        case 'q': {
+          isRunning = false;
 
-            cout << "Goodbye, " << passenger->name() << '!';
+          cout << "Goodbye, " << passenger->name() << '!';
 
-            break;
-          }
+          break;
+        }
 
-          default: {
-            cout << "Invalid Option! Try Again!";
-          }
+        default: {
+          cout << "Invalid Option! Try Again!";
+        }
         }
 
         //
@@ -1006,94 +997,94 @@ public:
         //
       } else {
         cout << "1: View All Trains"
-            << "\n2: Create a New Train"
-            << "\n3: View All Tickets"
-            << "\n4: View All Users"
-            << "\n5: Check Your Personal Information"
-            << "\n6: Log Out"
-            << "\nq: Quit"
-            << "\n\nYour Choice: ";
+             << "\n2: Create a New Train"
+             << "\n3: View All Tickets"
+             << "\n4: View All Users"
+             << "\n5: Check Your Personal Information"
+             << "\n6: Log Out"
+             << "\nq: Quit"
+             << "\n\nYour Choice: ";
 
         validateUserChoice(userChoice);
 
         cout << endl;
 
         switch (userChoice) {
-          case '1': {
-            admin->displayAllTrains();
+        case '1': {
+          admin->displayAllTrains();
 
-            break;
-          }
+          break;
+        }
 
-          case '2': {
-            string destination, departureTime;
-            double price = 0.0;
-            size_t maxSize = 0, index = 0;
+        case '2': {
+          string destination, departureTime;
+          double price = 0.0;
+          size_t maxSize = 0, index = 0;
 
-            printTitle("Train Creation Form");
+          printTitle("Train Creation Form");
 
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+          cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-            cout << "Enter the Train's Destination: ";
-            getline(cin, destination);
+          cout << "Enter the Train's Destination: ";
+          getline(cin, destination);
 
-            cout << "\nEnter the Train's Unique Digit Code: ";
-            cin >> index;
+          cout << "\nEnter the Train's Unique Digit Code: ";
+          cin >> index;
 
-            cout << "\nEnter the Train's Passenger Capacity: ";
-            cin >> maxSize;
+          cout << "\nEnter the Train's Passenger Capacity: ";
+          cin >> maxSize;
 
-            cout << "\nEnter the Train's Departure Time in the Format "
-                "[DD/MM/YYYY HH:MM(AM/PM)]: ";
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            getline(cin, departureTime);
+          cout << "\nEnter the Train's Departure Time in the Format "
+                  "[DD/MM/YYYY HH:MM(AM/PM)]: ";
+          cin.ignore(numeric_limits<streamsize>::max(), '\n');
+          getline(cin, departureTime);
 
-            cout << "\nEnter the Ticket's Price: ";
-            cin >> price;
+          cout << "\nEnter the Ticket's Price: ";
+          cin >> price;
 
-            admin->createTrain(destination, maxSize, price, departureTime, index);
-            break;
-          }
+          admin->createTrain(destination, maxSize, price, departureTime, index);
+          break;
+        }
 
-          case '3': {
-            admin->displayAllTickets();
+        case '3': {
+          admin->displayAllTickets();
 
-            break;
-          }
+          break;
+        }
 
-          case '4': {
-            admin->displayAllUsers();
+        case '4': {
+          admin->displayAllUsers();
 
-            break;
-          }
+          break;
+        }
 
-          case '5': {
-            cout << string(40, '=') + "\n\n";
+        case '5': {
+          cout << string(40, '=') + "\n\n";
 
-            admin->print();
+          admin->print();
 
-            cout << "\n\n" + string(40, '=');
+          cout << "\n\n" + string(40, '=');
 
-            break;
-          }
+          break;
+        }
 
-          case '6': {
-            _authService.logout(&admin, &passenger);
+        case '6': {
+          _authService.logout(&admin, &passenger);
 
-            break;
-          }
+          break;
+        }
 
-          case 'q': {
-            isRunning = false;
+        case 'q': {
+          isRunning = false;
 
-            cout << "Goodbye, " << admin->name() << '!';
+          cout << "Goodbye, " << admin->name() << '!';
 
-            break;
-          }
+          break;
+        }
 
-          default: {
-            cout << "\nInvalid Option! Try Again!";
-          }
+        default: {
+          cout << "\nInvalid Option! Try Again!";
+        }
         }
       }
 
