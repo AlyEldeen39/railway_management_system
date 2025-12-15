@@ -148,15 +148,15 @@ public:
 //
 
 template <class T, bool canDelete> class HashTable {
-  LinkedList<T, canDelete> **hashes;
-  const size_t HASH_SIZE = 100;
+  LinkedList<T, canDelete> **hashesArray;
+  const size_t HT_SIZE = 100;
 
 public:
   HashTable() {
-    hashes = new LinkedList<T, canDelete> *[HASH_SIZE] {};
+    hashesArray = new LinkedList<T, canDelete> *[HT_SIZE] {};
 
-    for (size_t i = 0; i < HASH_SIZE; i++) {
-      hashes[i] = new LinkedList<T, canDelete>;
+    for (size_t i = 0; i < HT_SIZE; i++) {
+      hashesArray[i] = new LinkedList<T, canDelete>;
     }
   }
 
@@ -167,34 +167,40 @@ public:
       sum += c;
     }
 
-    return sum % HASH_SIZE;
+    return sum % HT_SIZE;
   }
 
   void add(T *item) {
     size_t index = hash(item->identifier());
 
-    hashes[index]->add(item);
+    hashesArray[index]->add(item);
   }
 
-  void deleteValue(T *item) {
+  void deleteValue(Node<T, canDelete> *node) {
     size_t index = hash(item->identifier());
 
-    hashes[index]->deleteValue(item);
+    hashesArray[index]->deleteValue(node);
   }
 
   Node<T, canDelete> *find(const string &identifier) {
     size_t index = hash(identifier);
 
-    return hashes[index]->find(identifier);
+    return hashesArray[index]->find(identifier);
   }
 
   void print() {
-    for (size_t i = 0; i < HASH_SIZE; i++) {
-      if (hashes[i]->isEmpty())
+    for (size_t i = 0; i < HT_SIZE; i++) {
+      if (hashesArray[i]->isEmpty())
         continue;
 
-      hashes[i]->print();
+      hashesArray[i]->print();
       cout << '\n';
+    }
+  }
+
+  ~HashTable() {
+    for (size_t i = 0; i < HT_SIZE; i++) {
+      delete hashesArray[i];
     }
   }
 };
@@ -202,6 +208,8 @@ public:
 //
 // MARK: FREESEATSSTACK
 //
+
+int *n = new int(5);
 
 class FreeSeatsStack {
   Node<size_t> *_top;
@@ -646,6 +654,10 @@ class AuthService {
 public:
   string userId() { return _userId; }
 
+  HashTable<Passenger> *passengersHT() { return &_passengersHT; }
+
+  LinkedList<Admin> *adminsList() { return &_adminsList; }
+
   void setLoggedInUser(const string &userId) { _userId = userId; }
 
   void findUser(Admin **admin, Passenger **passenger,
@@ -666,13 +678,13 @@ public:
   }
 
   bool isEmailTaken(const string &identifier) {
-    Node<Passenger> *passengerNode = _passengersHT.find(identifier);
     Passenger *passenger = nullptr;
+    Admin *admin = nullptr;
+
+    Node<Passenger> *passengerNode = _passengersHT.find(identifier);
 
     if (passengerNode)
       passenger = passengerNode->data;
-
-    Admin *admin = nullptr;
 
     if (!passenger) {
       Node<Admin> *adminNode = _adminsList.find(identifier);
@@ -684,8 +696,8 @@ public:
   }
 
   void login(const string &identifier, const string &password) {
-    Passenger *passenger;
-    Admin *admin;
+    Passenger *passenger = nullptr;
+    Admin *admin = nullptr;
 
     findUser(&admin, &passenger, identifier);
 
@@ -717,10 +729,6 @@ public:
     _userId = "";
     cout << "Logged Out Successfully!";
   }
-
-  HashTable<Passenger> *passengersHT() { return &_passengersHT; }
-
-  LinkedList<Admin> *adminsList() { return &_adminsList; }
 };
 
 //
@@ -803,8 +811,6 @@ public:
     char userChoice;
 
     initiateAppData();
-
-    cout << boolalpha;
 
     cout << endl << endl;
     printTitle("Welcome to the Railway Reservation System!");
